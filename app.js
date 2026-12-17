@@ -81,8 +81,8 @@
     );
   }
 
-  async function decryptFile(url, key) {
-    const res = await fetch(url, { cache: 'force-cache' });
+  async function decryptFile(url, key, cacheMode = 'force-cache') {
+    const res = await fetch(url, { cache: cacheMode });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const buf = new Uint8Array(await res.arrayBuffer());
     const iv = buf.slice(0, 12);
@@ -131,7 +131,7 @@
         manifest = await mRes.json();
       }
       const key = await deriveKey(pin, manifest.salt, manifest.iterations);
-      const plainContent = await decryptFile('data/c.enc', key);
+      const plainContent = await decryptFile('data/c.enc?v=2', key, 'no-cache');
       content = JSON.parse(new TextDecoder().decode(plainContent));
       cryptoKey = key;
 
@@ -566,7 +566,7 @@
             <p class="letter-text">${c.s14.letter}</p>
             <div class="letter-sign">${c.s14.sign}</div>
             <div class="final-actions">
-              <button type="button" class="btn-love" id="loveBtn">❤️ Te quiero</button>
+              <button type="button" class="btn-love" id="loveBtn">❤️ Te amo</button>
               <button type="button" class="btn-replay" id="replayBtn">↻ Repetir</button>
             </div>
           </div>
@@ -603,7 +603,7 @@
       loveBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         loveCount++;
-        loveBtn.textContent = `❤️ Te quiero ×${loveCount}`;
+        loveBtn.textContent = `❤️ Te amo ×${loveCount}`;
         spawnHearts(26);
       });
     }
